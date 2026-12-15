@@ -113,7 +113,7 @@ app.get('/block', (req, res) => {
     <h1>Blocked</h1>
     <p>Your IP: <strong>${ip}</strong></p>
     <p>get blocked loser haha</p>
-    <a href="mailto:webmaster@ilikepancakes.ink" class="button">contact webmaster</a>
+    <a href="mailto:contact@ilikepancakes.ink" class="button">contact webmaster</a>
     <hr>
     <p>suck my HRTitties</p>
 </body>
