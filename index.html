@@ -5,87 +5,134 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ilikepancakes.ink</title>
     <meta name="description" content="hai!">
-
-    <!-- Favicon -->
-    <link rel="icon" type="image/png" sizes="32x32" href="assets/imgs/favicon-32x32.png">
-    <link rel="icon" type="image/png" sizes="16x16" href="assets/imgs/favicon-16x16.png">
-
-    <!-- Open Graph / Facebook -->
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/imgs/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/assets/imgs/favicon-16x16.png">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://ilikepancakes.ink/">
     <meta property="og:title" content="ilikepancakes.ink">
     <meta property="og:description" content="hai!">
-    <meta property="og:image" content="assets/imgs/favicon-32x32.png">
-
-    <!-- Twitter -->
+    <meta property="og:image" content="/assets/imgs/favicon-32x32.png">
     <meta property="twitter:card" content="summary">
     <meta property="twitter:url" content="https://ilikepancakes.ink/">
     <meta property="twitter:title" content="ilikepancakes.ink">
     <meta property="twitter:description" content="hai!">
-    <meta property="twitter:image" content="assets/imgs/favicon-32x32.png">
-
-    <!-- Theme color -->
-    <meta name="theme-color" content="#1a1a1a">
-
-    <link rel="stylesheet" href="https://ilikepancakes.ink/assets/css/style">
+    <meta property="twitter:image" content="/assets/imgs/favicon-32x32.png">
+    <meta name="theme-color" content="#c0c0c0">
+    <link rel="stylesheet" href="/assets/css/98.css">
+    <link rel="stylesheet" href="/assets/css/style.css">
 </head>
 <body>
-    <h1>ilikepancakes.ink</h1>
 
-    <section class="about">
-        <h2>About</h2>
-        <p>EN🇬🇧/NL🇳🇱/SR🇷🇸</p>
-        <p>sysadmin</p>
-        <p>hobbyist</p>
-        <p>i like hiking</p>
-        <p>i code alot</p>
-        <p>i love chess</p>
-         <a href="abutmw" class="button about">About Me</a>
-    </section>
-
-    <section class="projects">
-        <h2>Projects</h2>
-      <div style="position: relative; width: 100%; max-width: 400px; margin: 0 auto;">
-        <iframe 
-        src="https://github-widget-xi.vercel.app/" 
-        width="400" 
-        height="350" 
-        frameborder="0"
-        style="
-           width: 100%; 
-           height: 350px; 
-           border: none; 
-           border-radius: 12px;
-           box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-           overflow: hidden;
-          ">
-        </iframe>
-      </div>
-    </section>
-
-    <section class="contact">
-        <h2>Contact</h2>
-        <div class="social-buttons">
-            <a href="mailto:contact@ilikepancakes.ink" class="button email">Email</a>
-            <a href="https://github.com/ilikepancakes-ink" class="button github" target="_blank">GitHub</a>
-            <a href="https://x.com/Ilikepancakesin" class="button twitter" target="_blank">Twitter</a>
-            <a href="https://discord.com/users/1141746562922459136" class="button twitter" target="_blank">Discord</a>
-            <a  rel="me" href="https://woof.tech/@ilikepancakes_ink" class="button mastodon" target="_blank">Mastodon</a>
-            <a href="https://matrix.to/#/@ilikepancakes@desuwa.moe" class="button matrix" target="_blank">Matrix</a>
-            <a href="https://spacehey.com/ilikepancakes" class="button spacehey" target="_blank">SpacyHey</a>
-            <a href="/donate" class="button donate" target="_blank">Donate</a>
-            <a href="https://osm.pm/hallo" class="button osmium" target="_blank">Osmium</a>
-            <a href="xmpp:ilikepancakes@trashserver.net" class="button twitter">XMPP</a>
+    <div class="window" id="win-main">
+        <div class="title-bar">
+            <div class="title-bar-text"><span class="ti">▸_</span> vel@ilikepancakes.ink:~/</div>
+            <div class="title-bar-controls">
+                <button aria-label="Minimize"></button>
+                <button aria-label="Maximize"></button>
+                <button aria-label="Close"></button>
+            </div>
         </div>
+        <div class="window-body main-body">
+            <div class="logo-wrap">
+                <h1 class="logo">ilikepancakes<span class="dot-ink">.ink</span></h1>
+                <span class="sparkle s1">✦</span><span class="sparkle s2">✦</span>
+            </div>
 
-        <div class="visitor-counter">
-            <p><strong>Visitor Counter:</strong></p>
-            <img src="https://count.getloli.com/@tuffsite?name=tuffsite&theme=booru-lewd&padding=7&offset=0&align=top&scale=1&pixelated=1&darkmode=auto"
-                 alt="Visitor counter showing site visits"
-                 loading="lazy"
-                 style="image-rendering: pixelated; image-rendering: -moz-crisp-edges; image-rendering: crisp-edges;">
-            <hr>
-    </section>
-  <!-- i cleaned up this website and removed the useless bullshit ja --> 
+            <menu role="tablist" class="tab-menu">
+                <button role="tab" aria-selected="true" data-tab="about">about</button>
+                <button role="tab" aria-selected="false" data-tab="links">links</button>
+                <button role="tab" aria-selected="false" data-tab="projects">projects</button>
+                <button role="tab" aria-selected="false" data-tab="blog">blog</button>
+                <button role="tab" aria-selected="false" data-tab="contact">contact</button>
+            </menu>
+
+            <div class="tab-pane active" data-pane="about">
+                <fieldset>
+                    <legend>whoami</legend>
+                    <p><b>vel</b> &nbsp;<span class="proj-tag">sysadmin</span></p>
+                    <p>EN🇬🇧 / NL🇳🇱 / SR🇷🇸</p>
+                    <p>hobbyist. i like hiking, i code alot, i love chess.</p>
+                    <p><a href="/abutmw">&gt;&gt; more about me</a></p>
+                </fieldset>
+                <fieldset>
+                    <legend>currently</legend>
+                    <ul>
+                        <li>writing code, breaking it, fixing it again</li>
+                        <li>probably playing chess right now</li>
+                    </ul>
+                </fieldset>
+                <div class="main-footer">
+                    <span class="visitor-counter">visitors:
+                        <img src="https://count.getloli.com/@tuffsite?name=tuffsite&amp;theme=booru-lewd&amp;padding=7&amp;offset=0&amp;align=top&amp;scale=1&amp;pixelated=1&amp;darkmode=auto"
+                             alt="Visitor counter showing site visits">
+                    </span>
+                </div>
+            </div>
+
+            <div class="tab-pane" data-pane="links">
+                <table class="links-table">
+                    <tr><td class="lt-ico">✉</td><td>Email</td><td><a data-profile="email" href="mailto:contact@ilikepancakes.ink">contact@ilikepancakes.ink</a></td></tr>
+                    <tr><td class="lt-ico">⌘</td><td>GitHub</td><td><a data-profile="github" href="https://github.com/ilikepancakes-ink" target="_blank" rel="noopener">ilikepancakes-ink</a></td></tr>
+                    <tr><td class="lt-ico">𝕏</td><td>Twitter</td><td><a href="https://x.com/Ilikepancakesin" target="_blank" rel="noopener">@Ilikepancakesin</a></td></tr>
+                    <tr><td class="lt-ico">◉</td><td>Discord</td><td><a data-profile="discord" href="https://discord.com/users/1141746562922459136" target="_blank" rel="noopener">ilikepancakes</a></td></tr>
+                    <tr><td class="lt-ico">🐘</td><td>Mastodon</td><td><a data-profile="mastodon" rel="me" href="https://woof.tech/@ilikepancakes_ink" target="_blank" rel="noopener">@ilikepancakes_ink@woof.tech</a></td></tr>
+                    <tr><td class="lt-ico">[m]</td><td>Matrix</td><td><a data-profile="matrix" href="https://matrix.to/#/@ilikepancakes@desuwa.moe" target="_blank" rel="noopener">@ilikepancakes@desuwa.moe</a></td></tr>
+                    <tr><td class="lt-ico">☺</td><td>SpaceHey</td><td><a data-profile="spacehey" href="https://spacehey.com/ilikepancakes" target="_blank" rel="noopener">ilikepancakes</a></td></tr>
+                    <tr><td class="lt-ico">✦</td><td>Osmium</td><td><a data-profile="osmium" href="https://osm.pm/hallo" target="_blank" rel="noopener">osm.pm/hallo</a></td></tr>
+                    <tr><td class="lt-ico">✚</td><td>XMPP</td><td><a data-profile="xmpp" href="xmpp:ilikepancakes@trashserver.net">ilikepancakes@trashserver.net</a></td></tr>
+                    <tr><td class="lt-ico">♥</td><td>Donate</td><td><a href="/donate">support me</a></td></tr>
+                </table>
+            </div>
+
+            <div class="tab-pane" data-pane="projects">
+                <fieldset>
+                    <legend>github</legend>
+                    <div class="sunken-panel">
+                        <iframe src="https://github-widget-xi.vercel.app/" height="350"
+                                title="GitHub profile widget" loading="lazy"></iframe>
+                    </div>
+                    <p><a href="https://github.com/ilikepancakes-ink" target="_blank" rel="noopener">&gt;&gt; github.com/ilikepancakes-ink</a></p>
+                </fieldset>
+                <fieldset>
+                    <legend>on this site</legend>
+                    <ul>
+                        <li><a href="/blog">blog</a> — posts, when i remember to write them</li>
+                        <li><a href="/linux/archlinux">why arch is the best</a></li>
+                        <li><a href="/linux/arch-install-guide">arch install guide</a></li>
+                    </ul>
+                </fieldset>
+            </div>
+
+            <div class="tab-pane" data-pane="blog">
+                <fieldset>
+                    <legend>latest posts</legend>
+                    <div class="sunken-panel" id="posts-list"><p>loading…</p></div>
+                    <p><a href="/blog">&gt;&gt; all posts</a></p>
+                </fieldset>
+            </div>
+
+            <div class="tab-pane" data-pane="contact">
+                <p style="margin:2px 0 8px"><b>best ways to reach me:</b></p>
+                <table class="kv-table">
+                    <tr><td>Email:</td><td><a data-profile="email" href="mailto:contact@ilikepancakes.ink">contact@ilikepancakes.ink</a></td></tr>
+                    <tr><td>Discord:</td><td><a data-profile="discord" href="https://discord.com/users/1141746562922459136" target="_blank" rel="noopener">send me a DM</a></td></tr>
+                    <tr><td>Matrix:</td><td><a data-profile="matrix" href="https://matrix.to/#/@ilikepancakes@desuwa.moe" target="_blank" rel="noopener">@ilikepancakes@desuwa.moe</a></td></tr>
+                    <tr><td>XMPP:</td><td><a data-profile="xmpp" href="xmpp:ilikepancakes@trashserver.net">ilikepancakes@trashserver.net</a></td></tr>
+                </table>
+                <p style="margin-top:8px">want a reply? email or discord DM :3 i would love to talk!</p>
+            </div>
+
+            <div class="main-actions">
+                <button>OK</button>
+                <button>Cancel</button>
+            </div>
+        </div>
+        <div class="status-bar">
+            <p class="status-bar-field">ready</p>
+            <p class="status-bar-field">ilikepancakes.ink</p>
+        </div>
+    </div>
+
+    <script src="/script.js"></script>
 </body>
 </html>

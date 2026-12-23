@@ -6,6 +6,9 @@ const jwt = require('jsonwebtoken');
 const multer = require('multer');
 require('dotenv').config();
 const db = require('./db');
+const profiles = require('./profiles');
+profiles.startDiscordGateway();
+require('./xmpp-profile').start();
 
 const app = express();
 app.set('trust proxy', true);
@@ -106,18 +109,48 @@ app.get('/block', (req, res) => {
     <meta name="description" content="Access has been blocked">
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32">
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16">
-    <meta name="theme-color" content="#1a1a1a">
-    <link rel="stylesheet" href="style">
+    <meta name="theme-color" content="#c0c0c0">
+    <link rel="stylesheet" href="/assets/css/98.css">
+    <link rel="stylesheet" href="/assets/css/style.css">
 </head>
 <body>
-    <h1>Blocked</h1>
-    <p>Your IP: <strong>${ip}</strong></p>
-    <p>get blocked loser haha</p>
-    <a href="mailto:contact@ilikepancakes.ink" class="button">contact webmaster</a>
-    <hr>
-    <p>suck my HRTitties</p>
+    <div class="window" id="win-main">
+        <div class="title-bar">
+            <div class="title-bar-text">⛔ Blocked</div>
+            <div class="title-bar-controls"><button aria-label="Close"></button></div>
+        </div>
+        <div class="window-body main-body">
+            <div class="dialog-body" style="margin:4px 0 10px">
+                <div class="dialog-icon">✕</div>
+                <div>
+                    <p><b>Blocked</b></p>
+                    <p>Your IP: <strong>${ip}</strong></p>
+                    <p>get blocked loser haha</p>
+                </div>
+            </div>
+            <hr>
+            <p>suck my HRTitties</p>
+            <div class="main-actions">
+                <a href="mailto:contact@ilikepancakes.ink" class="button">contact webmaster</a>
+            </div>
+        </div>
+        <div class="status-bar"><p class="status-bar-field">blocked</p></div>
+    </div>
+    <script src="/script.js"></script>
 </body>
 </html>`);
+});
+
+// --- Live profile windows (contact/links) ---
+app.get('/api/profile/:service', async (req, res) => {
+  try {
+    const data = await profiles.getProfile(req.params.service);
+    if (!data) return res.status(404).json({ error: 'unknown service' });
+    res.json(data);
+  } catch (err) {
+    console.error('profile lookup failed:', req.params.service, err.message);
+    res.status(502).json({ error: 'could not reach that service' });
+  }
 });
 
 // --- Blog Public Routes ---
@@ -265,13 +298,13 @@ app.get('/blogs/post/:slug', (req, res) => {
 
   let attachmentsHtml = '';
   if (post.attachments && post.attachments.length > 0) {
-    attachmentsHtml = '<hr style="border-color: #333;"><h3>Attachments</h3><ul style="list-style: none; padding: 0;">';
+    attachmentsHtml = '<hr><h3>Attachments</h3><ul style="list-style: none; padding: 0;">';
     post.attachments.forEach(att => {
       const sizeStr = formatFileSize(att.file_size);
       attachmentsHtml += `
-        <li style="margin-bottom: 8px; padding: 8px 12px; background: #2a2a2a; border-radius: 4px; border: 1px solid #444;">
-          <a href="/uploads/${att.filename}" target="_blank" style="color: #61afef; text-decoration: none;">${escapeHtml(att.original_name)}</a>
-          <span style="color: #888; font-size: 0.8em; margin-left: 8px;">(${sizeStr})</span>
+        <li style="margin-bottom: 8px; padding: 8px 12px; background: #fff; box-shadow: inset -1px -1px #fff, inset 1px 1px grey, inset -2px -2px #dfdfdf, inset 2px 2px #0a0a0a;">
+          <a href="/uploads/${att.filename}" target="_blank" >${escapeHtml(att.original_name)}</a>
+          <span class="post-meta" style="margin-left: 8px;">(${sizeStr})</span>
         </li>
       `;
     });
@@ -289,20 +322,36 @@ app.get('/blogs/post/:slug', (req, res) => {
     <meta name="description" content="${escapeHtml(post.title)}">
     <link rel="icon" type="image/png" sizes="32x32" href="/assets/imgs/favicon-32x32">
     <link rel="icon" type="image/png" sizes="16x16" href="/assets/imgs/favicon-16x16">
-    <meta name="theme-color" content="#1a1a1a">
-    <link rel="stylesheet" href="/assets/css/style">
+    <meta name="theme-color" content="#c0c0c0">
+    <link rel="stylesheet" href="/assets/css/98.css">
+    <link rel="stylesheet" href="/assets/css/style.css">
 </head>
 <body>
-    <h1><a href="/blog" style="color: #ffffff; text-decoration: none;">ilikepancakes.ink</a> / <a href="/blog" style="color: #61afef; text-decoration: none;">blog</a> / <span style="color: #888;">post</span></h1>
-
-    <section>
-        <p><a href="/blog" style="color: #61afef; text-decoration: none;">&larr; Back to all posts</a></p>
-        <h2>${escapeHtml(post.title)}</h2>
-        <p style="color: #888; font-size: 0.85em;">${new Date(post.created_at).toLocaleDateString()} by ${escapeHtml(post.author)}${post.updated_at !== post.created_at ? ' (updated)' : ''}</p>
-        <hr style="border-color: #333;">
-        <div style="line-height: 1.8;">${contentHtml}</div>
-        ${attachmentsHtml}
-    </section>
+    <div class="window" id="win-main">
+        <div class="title-bar">
+            <div class="title-bar-text"><span class="ti">✎</span> vel@ilikepancakes.ink:~/blog/post</div>
+            <div class="title-bar-controls">
+                <button aria-label="Minimize"></button>
+                <button aria-label="Maximize"></button>
+                <button aria-label="Close"></button>
+            </div>
+        </div>
+        <div class="window-body main-body">
+            <fieldset>
+                <legend>${escapeHtml(post.title)}</legend>
+                <p class="post-meta">${new Date(post.created_at).toLocaleDateString()} by ${escapeHtml(post.author)}${post.updated_at !== post.created_at ? ' (updated)' : ''}</p>
+                <hr>
+                <div style="line-height: 1.8;">${contentHtml}</div>
+                ${attachmentsHtml}
+            </fieldset>
+            <div class="main-actions">
+                <a class="button" href="/blog">&larr; Back to all posts</a>
+                <a class="button" href="/">home</a>
+            </div>
+        </div>
+        <div class="status-bar"><p class="status-bar-field">ready</p><p class="status-bar-field">~/blog/post</p></div>
+    </div>
+    <script src="/script.js"></script>
 </body>
 </html>`);
 });

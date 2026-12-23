@@ -4,3 +4,4 @@ blog.db-shm
 blog.db-wal
 .env
 uploads/
+xmpp-profile.json

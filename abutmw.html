@@ -5,67 +5,71 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>About Me</title>
     <meta name="description" content="Learn more about me!">
-
-    <!-- Favicon -->
-    <link rel="icon" type="image/png" sizes="32x32" href="assets/imgs/favicon-32x32.png">
-    <link rel="icon" type="image/png" sizes="16x16" href="assets/imgs/favicon-16x16.png">
-
-    <!-- Open Graph / Facebook -->
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/imgs/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/assets/imgs/favicon-16x16.png">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://ilikepancakes.ink/abutmw">
     <meta property="og:title" content="About Me - ilikepancakes.ink">
     <meta property="og:description" content="Learn more about me!">
-    <meta property="og:image" content="assets/imgs/favicon-32x32">
-
-    <!-- Twitter -->
-    <meta property="twitter:card" content="summary">
-    <meta property="twitter:url" content="https://ilikepancakes.ink/abutmw">
-    <meta property="twitter:title" content="About Me - ilikepancakes.ink">
-    <meta property="twitter:description" content="Learn more about me!">
-    <meta property="twitter:image" content="assets/imgs/favicon-32x32">
-
-    <!-- Theme color -->
-    <meta name="theme-color" content="#1a1a1a">
-
-    <link rel="stylesheet" href="/assets/css/style">
+    <meta name="theme-color" content="#c0c0c0">
+    <link rel="stylesheet" href="/assets/css/98.css">
+    <link rel="stylesheet" href="/assets/css/style.css">
 </head>
 <body>
-    <h1>About Me</h1>
+    <div class="window" id="win-main">
+        <div class="title-bar">
+            <div class="title-bar-text"><span class="ti">☺</span> vel@ilikepancakes.ink:~/about-me</div>
+            <div class="title-bar-controls">
+                <button aria-label="Minimize"></button>
+                <button aria-label="Maximize"></button>
+                <button aria-label="Close"></button>
+            </div>
+        </div>
+        <div class="window-body main-body">
+            <fieldset>
+                <legend>basic things</legend>
+                <ul>
+                    <li>im transfem and pansexual</li>
+                    <li>ig i code shit lol</li>
+                    <li>i am a sysadmin</li>
+                    <li>i smoke weed and drink alcohol</li>
+                    <li>prob one of the most depressing people you'll ever meet</li>
+                    <li>but i do code... how good well thats up to you</li>
+                </ul>
+            </fieldset>
+            <fieldset>
+                <legend>heres some common questions</legend>
+                <ul>
+                    <li>Do you plan on updateing (insert project here)? : if you mentioned it prob no</li>
+                    <li>are you a furry? : Yes.</li>
+                </ul>
+            </fieldset>
+            <fieldset>
+                <legend>devices</legend>
+                <ul>
+                    <li>laptop: 2020 M1 Macbook Pro</li>
+                    <li>phone: iphone 16 pro max</li>
+                    <li>pc: <a href="https://pcpartpicker.com/list/99z6Dw">part list</a></li>
+                </ul>
+            </fieldset>
+            <fieldset>
+                <legend>questions?</legend>
+                <div class="sunken-panel">
+                    <iframe src="https://cool-message-thing-xv8h.vercel.app" height="350"
+                            title="Anonymous Message Widget" loading="lazy"></iframe>
+                </div>
+                <p><b>Note to the any person who wants a reply from me! please Email or send me a discord DM :3 i would love to talk!</b></p>
+            </fieldset>
+            <div class="main-actions">
+                <a class="button" href="/">← home</a>
+            </div>
+        </div>
+        <div class="status-bar">
+            <p class="status-bar-field">ready</p>
+            <p class="status-bar-field">~/about-me</p>
+        </div>
+    </div>
 
-    <section class="about">
-        <h2>basic things</h2>
-        <ul>
-            <li>im transfem and pansexual</li>
-            <li>ig i code shit lol</li>
-            <li> i am a sysadmin</li>
-            <li>i smoke weed and drink alcohol</li>
-            <li>prob one of the most depressing people you'll ever meet</li>
-            <li>but i do code... how good well thats up to you</li>
-        </ul>
-        <hr>
-        <h2>heres some common questions</h2>
-        <ul>
-            <li>Do you plan on updateing (insert project here)? : if you mentioned it prob no</li>
-            <li>are you a furry? : Yes.</li>
-        </ul>
-        <h3>Devices</h3>
-        <ul>
-            <li>laptop: 2020 M1 Macbook Pro</li>
-            <li>phone: iphone 16 pro max</li>
-            <li>pc: <a href="https://pcpartpicker.com/list/99z6Dw">part list</a></li>
-        </ul>
-        <h3>Questions?</h3>
-        <hr>
-        <iframe 
-            src="https://cool-message-thing-xv8h.vercel.app" 
-            width="400" 
-            height="350"
-            style="border: none; border-radius: 12px; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);"
-            title="Anonymous Message Widget">
-       </iframe>
-       <hr>
-        <b>Note to the any person who wants a reply from me! please Email or send me a discord DM :3 i would love to talk!</b>
-    </section>
-
+    <script src="/script.js"></script>
 </body>
 </html>

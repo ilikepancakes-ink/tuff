@@ -1,26 +1,49 @@
-<html>
+<!DOCTYPE html>
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Donate - ilikepancakes</title>
-    <link rel="stylesheet" href="style">
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/imgs/favicon-32x32.png">
+    <meta name="theme-color" content="#c0c0c0">
+    <link rel="stylesheet" href="/assets/css/98.css">
+    <link rel="stylesheet" href="/assets/css/style.css">
 </head>
 <body>
-    <h1>Donate to ilikepancakes</h1>
-    <p>wanna support me? donate now to the below monero wallet!</p>
-     <div class="code-snippet-container">
-                <button class="copy-button" onclick="copyToClipboard(this)">Copy</button>
-                <pre><code class="txt">gone until i make a new one</code></pre>
-                <img src="wallet" alt="Monero Wallet QR Code"></img>
+    <div class="window" id="win-main">
+        <div class="title-bar">
+            <div class="title-bar-text"><span class="ti">♥</span> vel@ilikepancakes.ink:~/donate</div>
+            <div class="title-bar-controls">
+                <button aria-label="Minimize"></button>
+                <button aria-label="Maximize"></button>
+                <button aria-label="Close"></button>
             </div>
+        </div>
+        <div class="window-body main-body">
+            <fieldset>
+                <legend>donate to ilikepancakes</legend>
+                <p>wanna support me? donate now to the below monero wallet!</p>
+                <div class="code-snippet-container">
+                    <button class="copy-button" onclick="copyToClipboard(this)">Copy</button>
+                    <pre><code class="txt">gone until i make a new one</code></pre>
+                    <img src="wallet" alt="Monero Wallet QR Code" onerror="this.style.display='none'">
+                </div>
+            </fieldset>
+            <div class="main-actions">
+                <a class="button" href="/">← home</a>
+            </div>
+        </div>
+        <div class="status-bar">
+            <p class="status-bar-field">ready</p>
+            <p class="status-bar-field">~/donate</p>
+        </div>
+    </div>
+
     <script>
         function copyToClipboard(button) {
-            // Find the code element within the same container
             const container = button.parentElement;
             const codeElement = container.querySelector('code');
             const textToCopy = codeElement.textContent;
-
-            // Use the modern clipboard API
             if (navigator.clipboard && window.isSecureContext) {
                 navigator.clipboard.writeText(textToCopy).then(() => {
                     showCopySuccess(button);
@@ -29,25 +52,19 @@
                     fallbackCopyTextToClipboard(textToCopy, button);
                 });
             } else {
-                // Fallback for older browsers or non-secure contexts
                 fallbackCopyTextToClipboard(textToCopy, button);
             }
         }
-
         function fallbackCopyTextToClipboard(text, button) {
             const textArea = document.createElement("textarea");
             textArea.value = text;
-
-            // Avoid scrolling to bottom
             textArea.style.top = "0";
             textArea.style.left = "0";
             textArea.style.position = "fixed";
             textArea.style.opacity = "0";
-
             document.body.appendChild(textArea);
             textArea.focus();
             textArea.select();
-
             try {
                 const successful = document.execCommand('copy');
                 if (successful) {
@@ -58,19 +75,18 @@
             } catch (err) {
                 console.error('Fallback: Oops, unable to copy', err);
             }
-
             document.body.removeChild(textArea);
         }
-
         function showCopySuccess(button) {
             const originalText = button.textContent;
             button.textContent = 'Copied!';
             button.classList.add('copied');
-
             setTimeout(() => {
                 button.textContent = originalText;
                 button.classList.remove('copied');
             }, 2000);
         }
     </script>
+    <script src="/script.js"></script>
+</body>
 </html>

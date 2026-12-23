@@ -5,63 +5,74 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Blog - ilikepancakes.ink</title>
     <meta name="description" content="ilikepancakes.ink blog">
-
-    <link rel="icon" type="image/png" sizes="32x32" href="/assets/imgs/favicon-32x32">
-    <link rel="icon" type="image/png" sizes="16x16" href="/assets/imgs/favicon-16x16">
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/imgs/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/assets/imgs/favicon-16x16.png">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://ilikepancakes.ink/blog">
     <meta property="og:title" content="Blog - ilikepancakes.ink">
     <meta property="og:description" content="ilikepancakes.ink blog">
-    <meta property="og:image" content="https://ilikepancakes.ink/assets/imgs/favicon-32x32">
-    <meta property="twitter:card" content="summary">
-    <meta property="twitter:url" content="https://ilikepancakes.ink/blog">
-    <meta property="twitter:title" content="Blog - ilikepancakes.ink">
-    <meta property="twitter:description" content="ilikepancakes.ink blog">
-    <meta property="twitter:image" content="https://ilikepancakes.ink/assets/imgs/favicon-32x32">
-    <meta name="theme-color" content="#1a1a1a">
-
-    <link rel="stylesheet" href="/assets/css/style">
+    <meta name="theme-color" content="#c0c0c0">
+    <link rel="stylesheet" href="/assets/css/98.css">
+    <link rel="stylesheet" href="/assets/css/style.css">
 </head>
 <body>
-    <h1><a href="/" style="color: #ffffff; text-decoration: none;">ilikepancakes.ink</a> / Blog</h1>
-
-    <section id="posts-container">
-        <h2>Posts</h2>
-        <div id="posts-list"></div>
-    </section>
+    <div class="window" id="win-main">
+        <div class="title-bar">
+            <div class="title-bar-text"><span class="ti">✎</span> vel@ilikepancakes.ink:~/blog</div>
+            <div class="title-bar-controls">
+                <button aria-label="Minimize"></button>
+                <button aria-label="Maximize"></button>
+                <button aria-label="Close"></button>
+            </div>
+        </div>
+        <div class="window-body main-body">
+            <fieldset>
+                <legend>posts</legend>
+                <div class="sunken-panel" id="posts-list"><p>loading…</p></div>
+            </fieldset>
+            <div class="main-actions">
+                <a class="button" href="/">← home</a>
+            </div>
+        </div>
+        <div class="status-bar">
+            <p class="status-bar-field">ready</p>
+            <p class="status-bar-field">~/blog</p>
+        </div>
+    </div>
 
     <script>
     const postsList = document.getElementById('posts-list');
-
     async function loadPosts() {
-        const res = await fetch('/api/posts');
-        const posts = await res.json();
-        postsList.innerHTML = '';
-        if (posts.length === 0) {
-            postsList.innerHTML = '<p>No posts yet.</p>';
-            return;
+        try {
+            const res = await fetch('/api/posts');
+            const posts = await res.json();
+            postsList.innerHTML = '';
+            if (posts.length === 0) {
+                postsList.innerHTML = '<p>No posts yet.</p>';
+                return;
+            }
+            posts.forEach(post => {
+                const div = document.createElement('div');
+                div.className = 'post-row';
+                const attCount = post.attachment_count || 0;
+                const h = document.createElement('h3');
+                const a = document.createElement('a');
+                a.href = '/blogs/post/' + post.slug;
+                a.textContent = post.title;
+                h.appendChild(a);
+                const meta = document.createElement('p');
+                meta.className = 'post-meta';
+                meta.textContent = new Date(post.created_at).toLocaleDateString() + ' by ' + post.author +
+                    (attCount > 0 ? ' - ' + attCount + ' attachment(s)' : '');
+                div.appendChild(h); div.appendChild(meta);
+                postsList.appendChild(div);
+            });
+        } catch (e) {
+            postsList.innerHTML = '<p>couldn\'t load posts :(</p>';
         }
-        posts.forEach(post => {
-            const div = document.createElement('div');
-            div.style.marginBottom = '20px';
-            div.style.paddingBottom = '15px';
-            div.style.borderBottom = '1px solid #333';
-            const attCount = post.attachment_count || 0;
-            div.innerHTML = `
-                <h3><a href="/blogs/post/${post.slug}" style="color: #61afef; text-decoration: none;">${escapeHtml(post.title)}</a></h3>
-                <p style="color: #888; font-size: 0.85em;">${new Date(post.created_at).toLocaleDateString()} by ${escapeHtml(post.author)}${attCount > 0 ? ` - ${attCount} attachment(s)` : ''}</p>
-            `;
-            postsList.appendChild(div);
-        });
     }
-
-    function escapeHtml(text) {
-        const div = document.createElement('div');
-        div.textContent = text;
-        return div.innerHTML;
-    }
-
     loadPosts();
     </script>
+    <script src="/script.js"></script>
 </body>
 </html>
