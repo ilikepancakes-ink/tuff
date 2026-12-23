@@ -49,7 +49,8 @@ function fields(pairs) {
 }
 
 /* ---------------- Discord presence (gateway) ---------------- */
-const discordPresence = { status: null, activities: [], connected: false };
+const discordPresence = { status: null, activities: [], connected: false, intentsBlocked: false };
+let discordIntents = 1 | 2 | 256;
 let gatewayStarted = false;
 function startDiscordGateway() {
   const token = process.env.DISCORD_BOT_TOKEN;
@@ -68,7 +69,7 @@ function startDiscordGateway() {
           op: 2,
           d: {
             token,
-            intents: 1 | 2 | 256, // GUILDS | GUILD_MEMBERS | GUILD_PRESENCES (privileged: enable in dev portal)
+            intents: discordIntents, // GUILDS | GUILD_MEMBERS | GUILD_PRESENCES (privileged: enable in dev portal)
             properties: { os: 'linux', browser: 'tuff-site', device: 'tuff-site' },
           },
         }));
@@ -83,8 +84,15 @@ function startDiscordGateway() {
         discordPresence.activities = msg.d.activities || [];
       }
     };
-    ws.onclose = () => {
+    ws.onclose = (ev) => {
       discordPresence.connected = false;
+      if (ev && ev.code === 4014 && discordIntents !== 1) {
+        // privileged intents not enabled in the dev portal: fall back so the
+        // gateway at least connects; presence stays empty until enabled
+        discordIntents = 1;
+        discordPresence.intentsBlocked = true;
+        console.error('discord gateway: privileged intents disallowed (4014), enable Presence + Server Members intents');
+      }
       clearInterval(heartbeat);
       setTimeout(connect, retryMs);
       retryMs = Math.min(retryMs * 2, 120000);
@@ -172,7 +180,7 @@ const handlers = {
       status: discordPresence.status,
       statusText: discordPresence.status
         ? discordPresence.status + (activity ? ' — ' + activity : '')
-        : (discordPresence.connected ? 'presence not visible (shared server + Presence intent needed)' : 'connecting to gateway…'),
+        : (discordPresence.intentsBlocked ? 'enable Presence + Server Members intents for the bot to show status' : discordPresence.connected ? 'presence not visible (bot must share a server with me)' : 'connecting to gateway…'),
       url: 'https://discord.com/users/' + u.id,
       fields: fields([
         ['Status', activity || null],
