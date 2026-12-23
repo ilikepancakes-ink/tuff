@@ -1,21 +1,151 @@
 console.log("Welcome to ilikepancakes.ink! >_<");
 
 document.addEventListener('DOMContentLoaded', function () {
-  /* tabs */
+  var main = document.getElementById('win-main');
+  if (!main) return;
   var tabs = document.querySelectorAll('[role="tab"][data-tab]');
-  var panes = document.querySelectorAll('.tab-pane[data-pane]');
-  function selectTab(name) {
-    tabs.forEach(function (t) { t.setAttribute('aria-selected', t.dataset.tab === name ? 'true' : 'false'); });
-    panes.forEach(function (p) { p.classList.toggle('active', p.dataset.pane === name); });
+  var topZ = 40;
+  var openWindows = {};
+  var positions = {};
+  try { positions = JSON.parse(sessionStorage.getItem('tuff-window-positions') || '{}'); } catch (e) {}
+  function savePositions() {
+    try { sessionStorage.setItem('tuff-window-positions', JSON.stringify(positions)); } catch (e) {}
+  }
+
+  function makeDraggable(win, bar, key) {
+    bar.addEventListener('pointerdown', function (e) {
+      if (e.target.closest('button') || win.classList.contains('maximized')) return;
+      win.style.zIndex = ++topZ;
+      var rect = win.getBoundingClientRect();
+      win.style.position = 'fixed';
+      win.style.left = rect.left + 'px';
+      win.style.top = rect.top + 'px';
+      win.style.margin = '0';
+      var dx = e.clientX - rect.left, dy = e.clientY - rect.top;
+      function move(ev) {
+        win.style.left = Math.min(Math.max(ev.clientX - dx, -win.offsetWidth + 90), window.innerWidth - 70) + 'px';
+        win.style.top = Math.min(Math.max(ev.clientY - dy, 0), window.innerHeight - 45) + 'px';
+      }
+      function up() {
+        document.removeEventListener('pointermove', move);
+        document.removeEventListener('pointerup', up);
+        if (key) {
+          positions[key] = { left: win.style.left, top: win.style.top };
+          savePositions();
+        }
+      }
+      document.addEventListener('pointermove', move);
+      document.addEventListener('pointerup', up);
+    });
+    win.addEventListener('pointerdown', function () { win.style.zIndex = ++topZ; });
+  }
+
+  /* main window: draggable, close goes to google, minimize/maximize inert */
+  makeDraggable(main, main.querySelector('.title-bar'), 'main');
+  if (positions.main) {
+    main.style.position = 'fixed';
+    main.style.left = positions.main.left;
+    main.style.top = positions.main.top;
+    main.style.margin = '0';
+  }
+  var mainClose = main.querySelector('.title-bar-controls button[aria-label="Close"]');
+  if (mainClose) mainClose.addEventListener('click', function () {
+    window.location.href = 'https://www.google.com';
+  });
+
+  function setTabState(name, open) {
+    tabs.forEach(function (t) {
+      if (t.dataset.tab === name) t.setAttribute('aria-selected', open ? 'true' : 'false');
+    });
+  }
+
+  function closeTabWindow(name) {
+    var win = openWindows[name];
+    if (!win) return;
+    if (!win.classList.contains('maximized')) {
+      positions[name] = { left: win.style.left, top: win.style.top };
+      savePositions();
+    }
+    var pane = win.querySelector('.tab-pane');
+    pane.classList.remove('active');
+    main.querySelector('.window-body').appendChild(pane);
+    win.remove();
+    delete openWindows[name];
+    setTabState(name, false);
+  }
+
+  function openTabWindow(name) {
+    if (openWindows[name]) { closeTabWindow(name); return; }
+    var pane = main.querySelector('.tab-pane[data-pane="' + name + '"]');
+    if (!pane) return;
+    var win = document.createElement('div');
+    win.className = 'window tab-window';
+    win.style.zIndex = ++topZ;
+    var saved = positions[name];
+    if (saved) {
+      win.style.left = saved.left;
+      win.style.top = saved.top;
+    } else {
+      var offset = Object.keys(openWindows).length * 28;
+      win.style.left = Math.max(8, (window.innerWidth - Math.min(560, window.innerWidth - 16)) / 2 + offset) + 'px';
+      win.style.top = (110 + offset) + 'px';
+    }
+    var bar = document.createElement('div');
+    bar.className = 'title-bar';
+    var title = document.createElement('div');
+    title.className = 'title-bar-text';
+    title.textContent = 'vel@ilikepancakes.ink:~/' + name;
+    var controls = document.createElement('div');
+    controls.className = 'title-bar-controls';
+    ['Minimize', 'Maximize', 'Close'].forEach(function (label) {
+      var b = document.createElement('button');
+      b.setAttribute('aria-label', label);
+      if (label === 'Close') b.addEventListener('click', function () { closeTabWindow(name); });
+      if (label === 'Maximize') b.addEventListener('click', function () {
+        if (win.classList.contains('maximized')) {
+          win.classList.remove('maximized');
+          b.setAttribute('aria-label', 'Maximize');
+          if (win.dataset.prevLeft) { win.style.left = win.dataset.prevLeft; win.style.top = win.dataset.prevTop; }
+        } else {
+          win.dataset.prevLeft = win.style.left;
+          win.dataset.prevTop = win.style.top;
+          win.classList.add('maximized');
+          b.setAttribute('aria-label', 'Restore');
+        }
+        win.style.zIndex = ++topZ;
+      });
+      /* Minimize intentionally does nothing */
+      controls.appendChild(b);
+    });
+    bar.appendChild(title);
+    bar.appendChild(controls);
+    win.appendChild(bar);
+    var body = document.createElement('div');
+    body.className = 'window-body tab-window-body';
+    pane.classList.add('active');
+    body.appendChild(pane);
+    win.appendChild(body);
+    var status = document.createElement('div');
+    status.className = 'status-bar';
+    status.innerHTML = '<p class="status-bar-field">ready</p><p class="status-bar-field">~/' + name + '</p>';
+    win.appendChild(status);
+    document.body.appendChild(win);
+    openWindows[name] = win;
+    setTabState(name, true);
+    makeDraggable(win, bar, name);
     if (name === 'blog') loadPosts();
   }
+
   tabs.forEach(function (t) {
-    t.addEventListener('click', function () { selectTab(t.dataset.tab); });
+    t.addEventListener('click', function () { openTabWindow(t.dataset.tab); });
   });
+
+  var initial = 'about';
   if (location.hash) {
     var name = location.hash.slice(1);
-    if (document.querySelector('[data-pane="' + name + '"]')) selectTab(name);
+    if (main.querySelector('[data-pane="' + name + '"]')) initial = name;
   }
+  openTabWindow(initial);
 
   /* blog tab */
   var postsLoaded = false;
