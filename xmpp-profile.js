@@ -9,7 +9,7 @@ const path = require('path');
 
 const BOT_JID = process.env.XMPP_BOT_JID || '';
 const BOT_PASSWORD = process.env.XMPP_BOT_PASSWORD || '';
-const TARGET = (process.env.XMPP_TARGET_JID || 'ilikepancakes@trashserver.net').toLowerCase();
+const TARGET = (process.env.XMPP_TARGET_JID || 'ilikepancakes@weeb.onl').toLowerCase();
 const DOMAIN = BOT_JID.split('@')[1] || 'xmpp.ilikepancakes.ink';
 const CONNECT_HOST = process.env.XMPP_CONNECT_HOST || DOMAIN;
 const CACHE_FILE = process.env.XMPP_PROFILE_CACHE || path.join(__dirname, 'xmpp-profile.json');
