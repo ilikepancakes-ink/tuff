@@ -5,3 +5,4 @@ blog.db-wal
 .env
 uploads/
 xmpp-profile.json
+visitors.json

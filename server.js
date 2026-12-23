@@ -153,6 +153,50 @@ app.get('/api/profile/:service', async (req, res) => {
   }
 });
 
+// --- Native replacements for the old third-party embeds ---
+app.get('/api/github/repos', async (req, res) => {
+  try { res.json(await profiles.getGithubRepos()); }
+  catch (err) { console.error('github repos failed:', err.message); res.status(502).json({ error: 'could not reach github' }); }
+});
+
+// Anonymous message form: forwards to the same backend the old iframe used
+const anonHits = new Map();
+app.post('/api/anon-message', async (req, res) => {
+  const message = String((req.body && req.body.message) || '').trim();
+  if (!message || message.length > 500) return res.status(400).json({ error: 'message must be 1-500 characters' });
+  const now = Date.now();
+  const hits = (anonHits.get(req.ip) || []).filter((t) => now - t < 60 * 60 * 1000);
+  if (hits.length >= 5) return res.status(429).json({ error: 'slow down, try again later' });
+  hits.push(now); anonHits.set(req.ip, hits);
+  try {
+    const r = await fetch('https://cool-message-thing-xv8h.vercel.app/api/send-message', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message }),
+    });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    res.json({ ok: true });
+  } catch (err) {
+    console.error('anon message forward failed:', err.message);
+    res.status(502).json({ error: 'could not send right now' });
+  }
+});
+
+// Visitor counter (replaces count.getloli.com): unique IP per day, hashed
+const VISITORS_FILE = path.join(__dirname, 'visitors.json');
+let visitors = { count: Number(process.env.VISITOR_SEED || 1016), seen: {} };
+try { visitors = Object.assign(visitors, JSON.parse(fs.readFileSync(VISITORS_FILE, 'utf8'))); } catch {}
+app.get('/api/visitors', (req, res) => {
+  const day = new Date().toISOString().slice(0, 10);
+  const hash = crypto.createHash('sha256').update(req.ip + day).digest('hex').slice(0, 16);
+  visitors.seen = { [day]: visitors.seen[day] || [] };
+  if (!visitors.seen[day].includes(hash)) {
+    visitors.seen[day].push(hash);
+    visitors.count++;
+    try { fs.writeFileSync(VISITORS_FILE, JSON.stringify(visitors), { mode: 0o600 }); } catch {}
+  }
+  res.json({ count: visitors.count });
+});
+
 // --- Blog Public Routes ---
 
 // Public: get all posts (includes slug)

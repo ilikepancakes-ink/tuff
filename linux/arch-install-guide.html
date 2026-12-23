@@ -850,10 +850,7 @@ journalctl -xe           # View system logs
     </div>
     <div class="visitor-counter">
         <p><strong>Visitor Counter:</strong></p>
-        <img src="https://count.getloli.com/@tuffsite?name=tuffsite&theme=booru-lewd&padding=7&offset=0&align=top&scale=1&pixelated=1&darkmode=auto"
-             alt="Visitor counter showing site visits"
-             loading="lazy"
-             style="image-rendering: pixelated; image-rendering: -moz-crisp-edges; image-rendering: crisp-edges;">
+        <span id="visitor-counter-arch" style="font-family:monospace;background:#000;color:#0f0;padding:2px 8px;border:2px inset #888">…</span><script>fetch("/api/visitors").then(r=>r.json()).then(d=>document.getElementById("visitor-counter-arch").textContent=String(d.count).padStart(7,"0")).catch(()=>{})</script>
     </div>
 
 </body>
