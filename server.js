@@ -159,7 +159,7 @@ app.get('/api/github/repos', async (req, res) => {
   catch (err) { console.error('github repos failed:', err.message); res.status(502).json({ error: 'could not reach github' }); }
 });
 
-// Anonymous message form: forwards to the same backend the old iframe used
+// Anonymous message form: posts to ANON_MESSAGE_WEBHOOK (Discord-compatible)
 const anonHits = new Map();
 app.post('/api/anon-message', async (req, res) => {
   const message = String((req.body && req.body.message) || '').trim();
@@ -168,15 +168,17 @@ app.post('/api/anon-message', async (req, res) => {
   const hits = (anonHits.get(req.ip) || []).filter((t) => now - t < 60 * 60 * 1000);
   if (hits.length >= 5) return res.status(429).json({ error: 'slow down, try again later' });
   hits.push(now); anonHits.set(req.ip, hits);
+  const webhook = process.env.ANON_MESSAGE_WEBHOOK;
+  if (!webhook) return res.status(503).json({ error: 'anonymous messages are not configured yet' });
   try {
-    const r = await fetch('https://cool-message-thing-xv8h.vercel.app/api/send-message', {
+    const r = await fetch(webhook, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ message }),
+      body: JSON.stringify({ content: message, username: 'anonymous message' }),
     });
     if (!r.ok) throw new Error('HTTP ' + r.status);
     res.json({ ok: true });
   } catch (err) {
-    console.error('anon message forward failed:', err.message);
+    console.error('anon message webhook failed:', err.message);
     res.status(502).json({ error: 'could not send right now' });
   }
 });
