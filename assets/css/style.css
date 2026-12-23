@@ -230,20 +230,9 @@ body > section h2, .window-body h2 { font-size: 15px; margin: 4px 0 10px; }
 .profile-fields td { vertical-align: top; word-break: break-word; white-space: pre-wrap; }
 .profile-actions { display: flex; justify-content: flex-end; gap: 6px; margin-top: 10px; }
 
-/* ---------- native embeds (github panel, counter, anon form) ---------- */
+/* ---------- native embed: anon form ---------- */
 .embed-loading { color: #555; }
-.repo-list { margin: 0; padding: 0; list-style: none; }
-.repo-list li { padding: 6px 8px; border-bottom: 1px dotted #999; }
-.repo-list li:last-child { border-bottom: none; }
-.repo-name { font-weight: 700; }
-.repo-desc { margin: 2px 0; }
-.repo-meta { color: #444; margin: 0; }
-.counter-digits { display: inline-flex; gap: 2px; vertical-align: middle; }
-.counter-digits span {
-  background: #000; color: #33ff66; font-family: "Courier New", monospace;
-  font-weight: 700; font-size: 15px; line-height: 1; padding: 3px 4px;
-  box-shadow: inset -1px -1px #fff, inset 1px 1px grey, inset -2px -2px #dfdfdf, inset 2px 2px #0a0a0a;
-}
+.visitor-counter { height: 54px; image-rendering: pixelated; vertical-align: middle; }
 #anon-message { width: 100%; box-sizing: border-box; resize: vertical; }
 .anon-row { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
 .anon-row #anon-status { flex: 1; }

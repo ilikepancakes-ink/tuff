@@ -154,11 +154,6 @@ app.get('/api/profile/:service', async (req, res) => {
 });
 
 // --- Native replacements for the old third-party embeds ---
-app.get('/api/github/repos', async (req, res) => {
-  try { res.json(await profiles.getGithubRepos()); }
-  catch (err) { console.error('github repos failed:', err.message); res.status(502).json({ error: 'could not reach github' }); }
-});
-
 // Anonymous message form: posts to ANON_MESSAGE_WEBHOOK (Discord-compatible)
 const anonHits = new Map();
 app.post('/api/anon-message', async (req, res) => {
@@ -181,22 +176,6 @@ app.post('/api/anon-message', async (req, res) => {
     console.error('anon message webhook failed:', err.message);
     res.status(502).json({ error: 'could not send right now' });
   }
-});
-
-// Visitor counter (replaces count.getloli.com): unique IP per day, hashed
-const VISITORS_FILE = path.join(__dirname, 'visitors.json');
-let visitors = { count: Number(process.env.VISITOR_SEED || 1016), seen: {} };
-try { visitors = Object.assign(visitors, JSON.parse(fs.readFileSync(VISITORS_FILE, 'utf8'))); } catch {}
-app.get('/api/visitors', (req, res) => {
-  const day = new Date().toISOString().slice(0, 10);
-  const hash = crypto.createHash('sha256').update(req.ip + day).digest('hex').slice(0, 16);
-  visitors.seen = { [day]: visitors.seen[day] || [] };
-  if (!visitors.seen[day].includes(hash)) {
-    visitors.seen[day].push(hash);
-    visitors.count++;
-    try { fs.writeFileSync(VISITORS_FILE, JSON.stringify(visitors), { mode: 0o600 }); } catch {}
-  }
-  res.json({ count: visitors.count });
 });
 
 // --- Blog Public Routes ---

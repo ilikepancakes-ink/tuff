@@ -183,64 +183,13 @@ document.addEventListener('DOMContentLoaded', function () {
   });
 })();
 
-/* native embeds: visitor counter, github panel, anon message form */
+/* native embed: anon message form */
 (function () {
   function el(tag, cls, text) {
     var e = document.createElement(tag);
     if (cls) e.className = cls;
     if (text !== undefined) e.textContent = text;
     return e;
-  }
-
-  var counter = document.getElementById('visitor-counter');
-  if (counter) {
-    fetch('/api/visitors').then(function (r) { return r.json(); }).then(function (d) {
-      var digits = String(d.count).padStart(7, '0');
-      counter.innerHTML = '';
-      digits.split('').forEach(function (ch) { counter.appendChild(el('span', null, ch)); });
-    }).catch(function () {});
-  }
-
-  var panel = document.getElementById('github-panel');
-  if (panel) {
-    Promise.all([
-      fetch('/api/profile/github').then(function (r) { return r.json(); }),
-      fetch('/api/github/repos').then(function (r) { return r.json(); }),
-    ]).then(function (results) {
-      var profile = results[0], repos = results[1];
-      panel.innerHTML = '';
-      var head = el('div', 'profile-head');
-      var img = el('img', 'profile-avatar');
-      img.src = profile.avatar; img.alt = '';
-      head.appendChild(img);
-      var who = el('div');
-      who.appendChild(el('p', 'profile-name', profile.displayName));
-      who.appendChild(el('p', 'profile-username', profile.username));
-      var stats = {};
-      (profile.fields || []).forEach(function (f) { stats[f[0]] = f[1]; });
-      who.appendChild(el('p', 'profile-status',
-        (stats['Public repos'] || '?') + ' repos · ' + (stats['Followers'] || '?') +
-        ' followers · ' + (stats['Following'] || '?') + ' following'));
-      head.appendChild(who);
-      panel.appendChild(head);
-      if (stats['Bio']) panel.appendChild(el('p', null, stats['Bio']));
-      var list = el('ul', 'repo-list sunken-panel');
-      repos.forEach(function (repo) {
-        var li = el('li');
-        var a = el('a', 'repo-name', repo.name);
-        a.href = repo.url; a.target = '_blank'; a.rel = 'noopener';
-        li.appendChild(a);
-        if (repo.description) li.appendChild(el('p', 'repo-desc', repo.description));
-        li.appendChild(el('p', 'repo-meta',
-          [repo.language, '★ ' + repo.stars, '⑂ ' + repo.forks, 'updated ' + repo.updated]
-            .filter(Boolean).join(' · ')));
-        list.appendChild(li);
-      });
-      panel.appendChild(list);
-    }).catch(function () {
-      panel.innerHTML = '';
-      panel.appendChild(el('p', 'embed-loading', 'could not load github right now'));
-    });
   }
 
   var anon = document.getElementById('anon-message');

@@ -261,19 +261,5 @@ async function getProfile(service) {
   }
 }
 
-let reposCache = null;
-async function getGithubRepos() {
-  if (reposCache && Date.now() - reposCache.at < 10 * 60 * 1000) return reposCache.data;
-  const headers = { Accept: 'application/vnd.github+json' };
-  if (process.env.GITHUB_TOKEN) headers.Authorization = 'Bearer ' + process.env.GITHUB_TOKEN;
-  const repos = await getJson('https://api.github.com/users/ilikepancakes-ink/repos?sort=updated&per_page=30', headers);
-  const data = repos.filter((r) => !r.fork).sort((a, b) => new Date(b.pushed_at) - new Date(a.pushed_at)).slice(0, 6).map((r) => ({
-    name: r.name, description: r.description, language: r.language,
-    stars: r.stargazers_count, forks: r.forks_count, url: r.html_url,
-    updated: fmtDate(r.pushed_at),
-  }));
-  reposCache = { at: Date.now(), data };
-  return data;
-}
 
-module.exports = { getProfile, services: Object.keys(handlers), startDiscordGateway, getGithubRepos };
+module.exports = { getProfile, services: Object.keys(handlers), startDiscordGateway };
