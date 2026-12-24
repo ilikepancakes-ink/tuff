@@ -1,0 +1,8 @@
+{
+  "name": "tuff-ssh-tui",
+  "version": "1.0.0",
+  "private": true,
+  "description": "WeeChat-style SSH TUI for ilikepancakes.ink",
+  "main": "server.js",
+  "dependencies": { "ssh2": "^1.16.0" }
+}
