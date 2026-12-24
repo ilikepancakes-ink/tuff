@@ -402,12 +402,17 @@ document.addEventListener('DOMContentLoaded', function () {
   for (var i = 0; i < count; i++) flakes.push(newFlake(false));
   var landed = []; /* {win, offsetX, r, opacity, stack} */
   var lastRects = new Map();
+  var alignedPairs = {};
+  var snowIdSeq = 0;
 
   function windowRects() {
     var rects = [];
     document.querySelectorAll('.window').forEach(function (win) {
       var r = win.getBoundingClientRect();
-      if (r.width > 0 && r.bottom > 0 && r.top < H) rects.push({ win: win, rect: r });
+      if (r.width > 0 && r.bottom > 0 && r.top < H) {
+        if (!win.dataset.snowId) win.dataset.snowId = ++snowIdSeq;
+        rects.push({ win: win, rect: r });
+      }
     });
     return rects;
   }
@@ -453,11 +458,26 @@ document.addEventListener('DOMContentLoaded', function () {
         var pileTop = r.top - Math.min(14, pileHere / 9);
         if (f.x >= r.left + 2 && f.x <= r.right - 2 && prevY <= pileTop && f.y >= pileTop) {
           if (pileHere < 170) {
+            var offsetX = f.x - r.left;
+            /* clump: get pulled toward the nearest existing pile */
+            var nearest = null, nearestDist = 30;
+            landed.forEach(function (l) {
+              if (l.win !== rects[j].win) return;
+              var d = Math.abs(l.offsetX - offsetX);
+              if (d < nearestDist) { nearestDist = d; nearest = l; }
+            });
+            var local = 0;
+            if (nearest) {
+              offsetX += (nearest.offsetX - offsetX) * 0.65;
+              landed.forEach(function (l) {
+                if (l.win === rects[j].win && Math.abs(l.offsetX - offsetX) < 16) local++;
+              });
+            }
             landed.push({
               win: rects[j].win,
-              offsetX: f.x - r.left,
+              offsetX: offsetX,
               r: f.r, opacity: f.opacity,
-              stack: Math.random() * Math.min(13, 2 + pileHere / 10),
+              stack: Math.random() * Math.min(15, 2 + local * 1.1),
             });
           }
           flakes.push(newFlake(true));
@@ -470,6 +490,54 @@ document.addEventListener('DOMContentLoaded', function () {
       ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
       ctx.fill();
       return true;
+    });
+
+    /* windows at the same level: snow gets knocked off or hops across */
+    var alignedNow = {};
+    for (var a = 0; a < rects.length; a++) {
+      for (var b = a + 1; b < rects.length; b++) {
+        var ra = rects[a].rect, rb = rects[b].rect;
+        var overlap = Math.min(ra.right, rb.right) - Math.max(ra.left, rb.left);
+        if (Math.abs(ra.top - rb.top) <= 4 && overlap > 40) {
+          var key = rects[a].win.dataset.snowId + ':' + rects[b].win.dataset.snowId;
+          alignedNow[key] = true;
+          if (!alignedPairs[key]) {
+            [rects[a], rects[b]].forEach(function (from, idx) {
+              var to = idx === 0 ? rects[b] : rects[a];
+              landed = landed.filter(function (l) {
+                if (l.win !== from.win) return true;
+                if (Math.random() < 0.5) {
+                  /* knocked off */
+                  var f = newFlake(false);
+                  f.x = from.rect.left + l.offsetX;
+                  f.y = from.rect.top - l.stack;
+                  f.vy = 0.5 + Math.random();
+                  f.r = l.r; f.opacity = l.opacity;
+                  flakes.push(f);
+                } else {
+                  /* moves to the other window */
+                  l.win = to.win;
+                  l.offsetX = Math.max(3, Math.min(to.rect.width - 3,
+                    from.rect.left + l.offsetX - to.rect.left));
+                }
+                return true;
+              });
+            });
+          }
+        }
+      }
+    }
+    alignedPairs = alignedNow;
+
+    /* piles slowly clump tighter */
+    landed.forEach(function (l) {
+      var nearest = null, nearestDist = 22;
+      landed.forEach(function (o) {
+        if (o === l || o.win !== l.win) return;
+        var d = Math.abs(o.offsetX - l.offsetX);
+        if (d < nearestDist && d > 1.5) { nearestDist = d; nearest = o; }
+      });
+      if (nearest) l.offsetX += (nearest.offsetX - l.offsetX) * 0.01;
     });
 
     /* piles resting on window tops */
