@@ -254,7 +254,20 @@ class Session {
   }
 }
 
-const server = new Server({ hostKeys: [fs.readFileSync(HOST_KEY)] }, (client) => {
+const MAX_TOTAL = 100, MAX_PER_IP = 5;
+const ipCounts = new Map();
+let totalConns = 0;
+const server = new Server({ hostKeys: [fs.readFileSync(HOST_KEY)] }, (client, info) => {
+  const ip = info.ip || 'unknown';
+  if (totalConns >= MAX_TOTAL || (ipCounts.get(ip) || 0) >= MAX_PER_IP) {
+    client.end(); return;
+  }
+  totalConns++; ipCounts.set(ip, (ipCounts.get(ip) || 0) + 1);
+  const idle = setTimeout(() => client.end(), 30 * 60 * 1000);
+  client.on('close', () => {
+    clearTimeout(idle); totalConns--;
+    ipCounts.set(ip, Math.max(0, (ipCounts.get(ip) || 1) - 1));
+  });
   let username = 'guest';
   client.on('authentication', (ctx) => { username = ctx.username; ctx.accept(); });
   client.on('ready', () => {
