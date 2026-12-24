@@ -514,6 +514,7 @@ document.addEventListener('DOMContentLoaded', function () {
                   f.vy = 0.5 + Math.random();
                   f.r = l.r; f.opacity = l.opacity;
                   flakes.push(f);
+                  return false;
                 } else {
                   /* moves to the other window */
                   l.win = to.win;
