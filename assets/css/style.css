@@ -157,6 +157,7 @@ table.links-table, table.kv-table {
 
 /* ---------- code / donate ---------- */
 .code-snippet-container { position: relative; margin: 10px 0; }
+.code-snippet-container pre { white-space: pre-wrap; word-break: break-all; }
 pre {
   background: #fff; color: #222;
   padding: 10px 8px; margin: 0;
