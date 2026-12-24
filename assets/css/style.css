@@ -254,3 +254,17 @@ body > section h2, .window-body h2 { font-size: 15px; margin: 4px 0 10px; }
   height: 100vh; max-height: 100vh;
 }
 #win-main .title-bar, .tab-window .title-bar { cursor: var(--cursor-default) !important; }
+
+/* ---------- seasonal snow (Dec-Feb) ---------- */
+#snow-canvas {
+  position: fixed; inset: 0; z-index: 55;
+  pointer-events: none;
+}
+#snow-ground {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 54;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 420px 100% at 12% 100%, #fff 62%, transparent 63%),
+    radial-gradient(ellipse 560px 100% at 48% 100%, #f4f8ff 62%, transparent 63%),
+    radial-gradient(ellipse 460px 100% at 84% 100%, #fff 62%, transparent 63%);
+}

@@ -349,3 +349,72 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 })();
+
+/* seasonal snow: Dec 1 -> end of Feb, ramps to mid-season then melts */
+(function () {
+  var now = new Date();
+  var month = now.getMonth(); /* 0=Jan */
+  if (month > 1 && month < 11) return; /* Mar-Nov: no snow */
+  var startYear = month === 11 ? now.getFullYear() : now.getFullYear() - 1;
+  var start = new Date(startYear, 11, 1);
+  var end = new Date(startYear + 1, 2, 1); /* Mar 1, exclusive */
+  var dayMs = 86400000;
+  var totalDays = Math.round((end - start) / dayMs);
+  var elapsed = Math.floor((now - start) / dayMs);
+  if (elapsed < 0 || elapsed >= totalDays) return;
+  var mid = totalDays / 2;
+  var intensity = elapsed <= mid ? elapsed / mid : (totalDays - elapsed) / (totalDays - mid);
+  intensity = Math.max(0.04, Math.min(1, intensity));
+
+  var ground = document.createElement('div');
+  ground.id = 'snow-ground';
+  ground.style.height = Math.round(6 + 44 * intensity) + 'px';
+  document.body.appendChild(ground);
+
+  var canvas = document.createElement('canvas');
+  canvas.id = 'snow-canvas';
+  document.body.appendChild(canvas);
+  var ctx = canvas.getContext('2d');
+  var W, H;
+  function resize() {
+    W = canvas.width = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  var count = Math.round(25 + 215 * intensity);
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) count = Math.round(count / 4);
+  var flakes = [];
+  for (var i = 0; i < count; i++) {
+    var depth = Math.random();
+    flakes.push({
+      x: Math.random() * W,
+      y: Math.random() * H,
+      r: 1 + depth * 3.2,
+      speed: 0.35 + depth * 1.25,
+      sway: Math.random() * Math.PI * 2,
+      swaySpeed: 0.004 + Math.random() * 0.012,
+      opacity: 0.35 + depth * 0.6,
+    });
+  }
+  function frame() {
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#fff';
+    flakes.forEach(function (f) {
+      f.y += f.speed;
+      f.sway += f.swaySpeed;
+      f.x += Math.sin(f.sway) * 0.6;
+      if (f.y > H + 6) { f.y = -6; f.x = Math.random() * W; }
+      if (f.x > W + 6) f.x = -6;
+      if (f.x < -6) f.x = W + 6;
+      ctx.globalAlpha = f.opacity;
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(frame);
+  }
+  frame();
+})();
