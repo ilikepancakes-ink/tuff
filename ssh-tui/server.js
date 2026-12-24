@@ -121,8 +121,7 @@ class Session {
   sys(channel, text) { this.buffers[channel].push({ time: now(), nick: '--', text, color: C.sys }); }
   motd() {
     const b = '#home';
-    this.sys(b, 'Connected to ilikepancakes.ink (WeeChat-style SSH TUI)');
-    this.sys(b, 'MOTD: welcome to vel\'s little corner of the internet :3');
+    this.sys(b, 'Connected to ilikepancakes.ink');
     this.sys(b, 'Each channel is a page of the real site, fetched live:');
     this.line(b, 'vel', '/aboutme  - who i am', C.nickVel);
     this.line(b, 'vel', '/links    - all my socials', C.nickVel);
