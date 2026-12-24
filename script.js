@@ -385,32 +385,99 @@ document.addEventListener('DOMContentLoaded', function () {
 
   var count = Math.round(25 + 215 * intensity);
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) count = Math.round(count / 4);
-  var flakes = [];
-  for (var i = 0; i < count; i++) {
+  function newFlake(top) {
     var depth = Math.random();
-    flakes.push({
+    return {
       x: Math.random() * W,
-      y: Math.random() * H,
+      y: top ? -6 : Math.random() * H,
       r: 1 + depth * 3.2,
       speed: 0.35 + depth * 1.25,
       sway: Math.random() * Math.PI * 2,
       swaySpeed: 0.004 + Math.random() * 0.012,
       opacity: 0.35 + depth * 0.6,
-    });
+      vy: 0,
+    };
   }
+  var flakes = [];
+  for (var i = 0; i < count; i++) flakes.push(newFlake(false));
+  var landed = []; /* {win, offsetX, r, opacity, stack} */
+  var lastRects = new Map();
+
+  function windowRects() {
+    var rects = [];
+    document.querySelectorAll('.window').forEach(function (win) {
+      var r = win.getBoundingClientRect();
+      if (r.width > 0 && r.bottom > 0 && r.top < H) rects.push({ win: win, rect: r });
+    });
+    return rects;
+  }
+
   function frame() {
+    var rects = windowRects();
+    /* window moved -> its pile falls off */
+    rects.forEach(function (entry) {
+      var prev = lastRects.get(entry.win);
+      if (prev && (Math.abs(prev.left - entry.rect.left) > 2 || Math.abs(prev.top - entry.rect.top) > 2)) {
+        landed = landed.filter(function (l) {
+          if (l.win !== entry.win) return true;
+          var f = newFlake(false);
+          f.x = entry.rect.left + l.offsetX;
+          f.y = entry.rect.top - l.stack;
+          f.vy = 0.5 + Math.random();
+          f.r = l.r; f.opacity = l.opacity;
+          flakes.push(f);
+          return false;
+        });
+      }
+      lastRects.set(entry.win, { left: entry.rect.left, top: entry.rect.top });
+    });
+    /* drop piles for closed windows */
+    landed = landed.filter(function (l) { return document.body.contains(l.win); });
+
     ctx.clearRect(0, 0, W, H);
     ctx.fillStyle = '#fff';
-    flakes.forEach(function (f) {
-      f.y += f.speed;
+
+    /* falling flakes */
+    flakes = flakes.filter(function (f) {
+      var prevY = f.y;
+      f.vy = Math.min(f.vy + 0.03, f.speed);
+      f.y += Math.max(f.speed, f.vy);
       f.sway += f.swaySpeed;
       f.x += Math.sin(f.sway) * 0.6;
-      if (f.y > H + 6) { f.y = -6; f.x = Math.random() * W; }
       if (f.x > W + 6) f.x = -6;
       if (f.x < -6) f.x = W + 6;
+      /* land on a window top? */
+      for (var j = 0; j < rects.length; j++) {
+        var r = rects[j].rect;
+        var pileHere = landed.filter(function (l) { return l.win === rects[j].win; }).length;
+        var pileTop = r.top - Math.min(14, pileHere / 9);
+        if (f.x >= r.left + 2 && f.x <= r.right - 2 && prevY <= pileTop && f.y >= pileTop) {
+          if (pileHere < 170) {
+            landed.push({
+              win: rects[j].win,
+              offsetX: f.x - r.left,
+              r: f.r, opacity: f.opacity,
+              stack: Math.random() * Math.min(13, 2 + pileHere / 10),
+            });
+          }
+          flakes.push(newFlake(true));
+          return false;
+        }
+      }
+      if (f.y > H + 6) { f.y = -6; f.x = Math.random() * W; f.vy = 0; }
       ctx.globalAlpha = f.opacity;
       ctx.beginPath();
       ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      ctx.fill();
+      return true;
+    });
+
+    /* piles resting on window tops */
+    landed.forEach(function (l) {
+      var r = l.win.getBoundingClientRect();
+      ctx.globalAlpha = Math.min(1, l.opacity + 0.25);
+      ctx.beginPath();
+      ctx.arc(r.left + l.offsetX, r.top - l.stack, l.r + 0.7, 0, Math.PI * 2);
       ctx.fill();
     });
     ctx.globalAlpha = 1;
