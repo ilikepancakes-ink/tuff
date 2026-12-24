@@ -34,7 +34,7 @@ function saveCache() {
   try {
     fs.writeFileSync(CACHE_FILE, JSON.stringify({
       subscription: state.subscription, presence: state.presence,
-      vcard: state.vcard, vcardAt: state.vcardAt,
+      vcard: state.vcard, vcardAt: state.vcardAt, avatar: state.avatar || null,
     }), { mode: 0o600 });
   } catch {}
 }
@@ -139,6 +139,11 @@ function queryVCard() {
   const id = 'vcard-' + (++iqSeq);
   pendingIq.set(id, 'vcard');
   send('<iq type="get" id="' + id + '" to="' + esc(TARGET) + '"><vCard xmlns="vcard-temp"/></iq>');
+  // avatar may live in PEP (XEP-0084) instead of the vCard: ask for metadata
+  const mid = 'avatar-meta-' + (++iqSeq);
+  pendingIq.set(mid, 'avatar-meta');
+  send('<iq type="get" id="' + mid + '" to="' + esc(TARGET) +
+    '"><pubsub xmlns="http://jabber.org/protocol/pubsub"><items node="urn:xmpp:avatar:metadata"/></pubsub></iq>');
   // also re-probe presence so status is fresh even if we missed updates
   send('<presence to="' + esc(TARGET) + '" type="probe"/>');
 }
@@ -190,6 +195,28 @@ function handleStanza(xml) {
       const item = xml.match(new RegExp('<item[^>]*jid="' + TARGET.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '"[^>]*>'));
       if (item) state.subscription = attr(item[0], 'subscription');
       saveCache();
+    } else if (kind === 'avatar-meta') {
+      const info = xml.match(/<info[^>]*>/);
+      if (type === 'result' && info) {
+        const avatarId = attr(info[0], 'id');
+        const avatarType = attr(info[0], 'type') || 'image/png';
+        if (avatarId) {
+          const did = 'avatar-data-' + (++iqSeq);
+          pendingIq.set(did, 'avatar-data:' + avatarType);
+          send('<iq type="get" id="' + did + '" to="' + esc(TARGET) +
+            '"><pubsub xmlns="http://jabber.org/protocol/pubsub"><items node="urn:xmpp:avatar:data"><item id="' +
+            esc(avatarId) + '"/></items></pubsub></iq>');
+        }
+      }
+    } else if (kind && kind.startsWith('avatar-data')) {
+      if (type === 'result') {
+        const data = (tagText(xml, 'data') || '').replace(/\s+/g, '');
+        if (data && data.length < 700000) {
+          state.avatar = 'data:' + kind.split(':')[1] + ';base64,' + data;
+          console.log('xmpp-profile: PEP avatar updated');
+          saveCache();
+        }
+      }
     } else if (kind === 'vcard') {
       if (type === 'result' && xml.includes('<vCard')) {
         state.vcard = parseVCard(xml);
@@ -300,7 +327,7 @@ function getProfile() {
   const v = state.vcard || { fields: [] };
   return {
     title: 'XMPP',
-    avatar: v.avatar || null,
+    avatar: v.avatar || state.avatar || null,
     displayName: v.fn || v.nickname || TARGET.split('@')[0],
     username: TARGET,
     status, statusText,
